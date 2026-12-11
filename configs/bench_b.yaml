@@ -1,0 +1,62 @@
+# Benchmark B of the paper: the benchmark of TEMPLATE (10 pre-trained models from 4 families, 5 tasks), with a new head
+# on every backbone (Section 3, 'New heads').
+name: bench_b
+out: results/bench_b
+
+data:
+  source: tslib
+  root: ${TSLIB_DATA}
+  uea_root: ${UEA_DATA}
+  max_train_windows: 4096
+  max_eval_windows: 8192
+  max_m4_series: null
+
+tasks:
+  long:
+    datasets: [ETTh1, ETTh2, ETTm1, ETTm2, electricity, traffic, weather]
+    input: 96
+    horizons: [96, 192, 336, 720]
+  short:
+    datasets: [Yearly, Quarterly, Monthly, Weekly, Daily, Hourly]
+  imputation:
+    datasets: [ETTh1, ETTh2, ETTm1, ETTm2, electricity, traffic, weather]
+    input: 96
+    ratios: [0.125, 0.25, 0.375, 0.5]
+  anomaly:
+    datasets: [SMD, MSL, SMAP, SWaT, PSM]
+    input: 100
+    max_test_points: 100000
+  classification:
+    datasets: [EthanolConcentration, FaceDetection, Handwriting, JapaneseVowels, PEMS-SF, SelfRegulationSCP1,
+               SelfRegulationSCP2, SpokenArabicDigits, UWaveGestureLibrary]
+    max_len: 512
+    max_channels: 32
+
+models: [moment-small, moment-base, moment-large, timer-small, timer-base, timerxl-small, timerxl-base, units-small, units-base, units-large]
+
+gt:
+  grid:
+    lr: [1.0e-3, 4.0e-4, 1.6e-4, 6.3e-5, 2.5e-5, 1.0e-5]
+    weight_decay: [1.0e-3, 1.0e-4, 1.0e-5]
+  epochs: 10
+  patience: 3
+  lradj: type1
+  clip: 4.0
+  batch_size: 32
+  micro_batch: null
+  amp: null
+  seeds: [0]
+  select: test
+
+hindcast:
+  future_frac: 0.15
+  batches: 16
+  batch_size: 32
+  max_future_windows: 128
+  fd_eps: 1.0e-4
+  ridge_windows: 2048
+
+score:
+  feature_windows: 512
+
+micro: 64

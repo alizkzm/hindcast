@@ -1,0 +1,79 @@
+# Backbones of TEMPLATE's pool that are not on Hugging Face (hindcast/models/repo.py); checkpoints: see the README.
+
+timer-small:
+  repo: ${TEMPLATE_REPO}
+  module: models.timer
+  class: Model
+  ckpt: ${HINDCAST_CKPT}/timer_small.pth
+  patch: 96
+  call: tslib
+  args: {task_name: long_term_forecast, seq_len: 96, pred_len: 96, enc_in: 1, num_class: 2, d_model: 512, n_heads: 8,
+         e_layers: 4, d_ff: 2048, dropout: 0.1, activation: gelu, output_attention: false, use_norm: false}
+
+timer-base:
+  repo: ${TEMPLATE_REPO}
+  module: models.timer
+  class: Model
+  ckpt: ${HINDCAST_CKPT}/timer_base.pth
+  patch: 96
+  call: tslib
+  args: {task_name: long_term_forecast, seq_len: 96, pred_len: 96, enc_in: 1, num_class: 2, d_model: 1024, n_heads: 8,
+         e_layers: 8, d_ff: 2048, dropout: 0.1, activation: gelu, output_attention: false, use_norm: false}
+
+timerxl-small:
+  repo: ${TEMPLATE_REPO}
+  module: models.timer_xl
+  class: Model
+  ckpt: ${HINDCAST_CKPT}/timerxl_small.pth
+  patch: 96
+  call: tslib
+  args: {task_name: long_term_forecast, seq_len: 96, pred_len: 96, enc_in: 1, num_class: 2, d_model: 512, n_heads: 8,
+         e_layers: 4, d_ff: 2048, dropout: 0.1, activation: gelu, output_attention: false, use_norm: false, covariate: false,
+         flash_attention: false}
+
+timerxl-base:
+  repo: ${TEMPLATE_REPO}
+  module: models.timer_xl
+  class: Model
+  ckpt: ${HINDCAST_CKPT}/timerxl_base.pth
+  patch: 96
+  call: tslib
+  args: {task_name: long_term_forecast, seq_len: 96, pred_len: 96, enc_in: 1, num_class: 2, d_model: 1024, n_heads: 8,
+         e_layers: 8, d_ff: 2048, dropout: 0.1, activation: gelu, output_attention: false, use_norm: false, covariate: false,
+         flash_attention: false}
+
+units-small:
+  repo: ${UNITS}
+  module: models.UniTS
+  class: Model
+  ckpt: ${HINDCAST_CKPT}/units_x32_pretrain_checkpoint.pth
+  patch: 16
+  call: units
+  task_id: 0
+  task_name: long_term_forecast
+  args: {d_model: 32, n_heads: 8, e_layers: 3, patch_len: 16, stride: 16, prompt_num: 10, dropout: 0.1}
+  configs_list: [[target, {task_name: long_term_forecast, dataset: target, enc_in: 1, seq_len: 96, label_len: 0, pred_len: 96}]]
+
+units-base:
+  repo: ${UNITS}
+  module: models.UniTS
+  class: Model
+  ckpt: ${HINDCAST_CKPT}/units_x64_pretrain_checkpoint.pth
+  patch: 16
+  call: units
+  task_id: 0
+  task_name: long_term_forecast
+  args: {d_model: 64, n_heads: 8, e_layers: 3, patch_len: 16, stride: 16, prompt_num: 10, dropout: 0.1}
+  configs_list: [[target, {task_name: long_term_forecast, dataset: target, enc_in: 1, seq_len: 96, label_len: 0, pred_len: 96}]]
+
+units-large:
+  repo: ${UNITS}
+  module: models.UniTS
+  class: Model
+  ckpt: ${HINDCAST_CKPT}/units_x128_pretrain_checkpoint.pth
+  patch: 16
+  call: units
+  task_id: 0
+  task_name: long_term_forecast
+  args: {d_model: 128, n_heads: 8, e_layers: 3, patch_len: 16, stride: 16, prompt_num: 10, dropout: 0.1}
+  configs_list: [[target, {task_name: long_term_forecast, dataset: target, enc_in: 1, seq_len: 96, label_len: 0, pred_len: 96}]]

@@ -1,0 +1,58 @@
+# Benchmark A of the paper: 10 TSFMs (TimeTic zoo), 10 GIFT-Eval datasets, 3 horizons.
+name: bench_a
+out: results/bench_a
+
+data:
+  source: gifteval
+  root: ${GIFT_EVAL}
+  datasets: [kdd_cup, bizitobs_l2c, bizitobs_app, electricity, solar, sz_taxi, jena_weather, ett2, bitbrains_rnd, loop_seattle]
+  horizons:
+    short: [256, 64]
+    medium: [1024, 256]
+    long: [2048, 512]
+  test_frac: 0.1
+  max_series: 20
+  train_stride: null
+  max_train_windows: 2000
+
+models: [chronos-t5-tiny, chronos-t5-mini, chronos-bolt-small, chronos-bolt-base, timesfm-1.0-200m, timesfm-2.0-500m,
+         moirai-small, moirai-base, timemoe-50m, timemoe-200m]
+
+recipes:
+  base:   {lr: 1.0e-5, epochs: 1, weight_decay: 0.01, batch_size: 32}
+  lr1e-4: {lr: 1.0e-4, epochs: 1, weight_decay: 0.01, batch_size: 32}
+  ep5:    {lr: 1.0e-5, epochs: 5, weight_decay: 0.01, batch_size: 32}
+  grid:   {epochs: 1, batch_size: 32, grid: {lr: [1.0e-3, 4.0e-4, 1.6e-4, 6.3e-5, 2.5e-5, 1.0e-5], weight_decay: [1.0e-3, 1.0e-4, 1.0e-5]}}
+
+gt:
+  recipes: [base, lr1e-4, ep5, grid]
+  seeds: [0, 1, 2]
+  extra_seeds: [0]
+
+finetune:
+  micro_batch: null
+  amp: null
+
+hindcast:
+  future_frac: 0.15
+  gap: horizon
+  batches: 16
+  batch_size: 32
+  max_future_windows: 128
+  fd_eps: 1.0e-4
+
+fewshot:
+  windows: 100
+
+score:
+  variants: true
+  variant_datasets: [kdd_cup, electricity, ett2, jena_weather]
+  feature_windows: 512
+  profile_windows: 64
+
+timetic:
+  regressor: tabpfn
+  features: 20
+  max_context: 6000
+  rows_per_pair: 200
+  recipes: [base, lr1e-4, ep5, grid]

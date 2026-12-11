@@ -1,0 +1,52 @@
+# CPU smoke test of the whole pipeline with toy models and synthetic series (no downloads).
+name: smoke
+out: results/smoke
+
+data:
+  source: synthetic
+  synthetic: {length: 900, series: 2}
+  datasets: [syn_a, syn_b, syn_c, syn_d]
+  horizons:
+    short: [96, 24]
+    medium: [96, 48]
+  test_frac: 0.1
+  max_series: 2
+  train_stride: 12
+  max_train_windows: 120
+
+models: [toy-small, toy-wide, toy-deep, toy-untrained]
+
+recipes:
+  base:   {lr: 1.0e-3, epochs: 1, weight_decay: 0.0, batch_size: 16}
+  lr1e-4: {lr: 1.0e-4, epochs: 1, weight_decay: 0.0, batch_size: 16}
+  grid:   {epochs: 1, batch_size: 16, grid: {lr: [1.0e-3, 1.0e-4], weight_decay: [0.0]}}
+
+gt:
+  recipes: [base, lr1e-4, grid]
+  seeds: [0]
+
+finetune: {}
+
+hindcast:
+  future_frac: 0.15
+  gap: horizon
+  batches: 4
+  batch_size: 16
+  max_future_windows: 32
+  fd_eps: 1.0e-4
+
+fewshot:
+  windows: 40
+
+score:
+  variants: true
+  variant_datasets: [syn_a]
+  feature_windows: 64
+  profile_windows: 16
+
+timetic:
+  regressor: fallback
+  features: 5
+  max_context: 400
+  rows_per_pair: 30
+  recipes: [base, lr1e-4]
